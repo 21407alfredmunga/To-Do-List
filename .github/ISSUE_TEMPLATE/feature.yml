@@ -1,0 +1,25 @@
+name: Build task
+description: Implement a requirement from the exercise brief.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User outcome
+      description: What will the user be able to do?
+    validations:
+      required: true
+  - type: input
+    id: milestone
+    attributes:
+      label: Milestone
+      placeholder: M1 through M5
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks
+      description: Link requirement IDs in docs/ACCEPTANCE.md and describe verification.
+    validations:
+      required: true

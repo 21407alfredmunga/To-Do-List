@@ -1,0 +1,29 @@
+# Dependencies and generated output
+/node_modules/
+/.next/
+/out/
+/dist/
+/coverage/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local configuration and credentials
+.env*
+!.env.example
+/.vercel/
+*.pem
+*.key
+/supabase/.temp/
+/supabase/.branches/
+/.aws/
+/.agents/
+/.codex/
+
+# Editor and OS files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+*.log

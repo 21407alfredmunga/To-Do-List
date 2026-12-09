@@ -1,0 +1,29 @@
+{
+  "repository": "21407alfredmunga/To-Do-List",
+  "milestones": [
+    {
+      "title": "M0 — Project foundation",
+      "description": "Initialize the repository with a runnable Next.js/TypeScript starter, feature folders, environment example, dependency lockfile, CI, README, architecture, acceptance checks, and delivery roadmap.\n\nExit: a clean checkout can install dependencies, pass lint/type/build checks, and run locally; the initial source and milestones are on GitHub.\n\nDetails: docs/MILESTONES.md. No deadline was supplied."
+    },
+    {
+      "title": "M1 — Authentication and data ownership",
+      "description": "Depends on M0. Implement Supabase signup, login, logout, persistent/expiring cookie sessions, protected routes, clear auth errors, schema migrations, constraints, and RLS policies.\n\nExit: A1–A5 and D1–D3 pass. Two users and anonymous direct requests cannot bypass ownership or change another user's records. Verify duplicate-account behavior with the configured email-confirmation flow.\n\nDetails: docs/MILESTONES.md and docs/ACCEPTANCE.md."
+    },
+    {
+      "title": "M2 — List management",
+      "description": "Depends on M1. Implement named list creation, renaming, deletion with confirmation/cancellation, and a view containing all and only the current user's lists.\n\nExit: L1–L4 and D1–D3 pass, including persistence in another browser and ownership enforcement on direct requests.\n\nDetails: docs/MILESTONES.md and docs/ACCEPTANCE.md."
+    },
+    {
+      "title": "M3 — Item management",
+      "description": "Depends on M2. Implement item add/edit/delete, done/open toggling, visibly different done items, and accurate open counts on each list.\n\nExit: I1–I6 and D1–D3 pass; all actions persist, counts update correctly, and editing item/list IDs cannot bypass ownership.\n\nDetails: docs/MILESTONES.md and docs/ACCEPTANCE.md."
+    },
+    {
+      "title": "M4 — Verification and usability",
+      "description": "Depends on M3. Complete two-account security checks, core browser tests, phone/desktop checks, keyboard/form usability, session failure cases, and credential/dependency review.\n\nExit: every required check passes in a deployment candidate with recorded evidence. Optional features remain deferred until required functionality passes.\n\nDetails: docs/ACCEPTANCE.md and tests/README.md."
+    },
+    {
+      "title": "M5 — Deployment and submission",
+      "description": "Depends on M4. Deploy to public HTTPS, configure production auth and environment values, apply migrations, verify availability throughout judging, and repeat all required checks on the live URL.\n\nExit: submit the live URL, accessible source repository, final README, and dedicated judge credentials with at least one list containing open and done items. Never commit judge passwords.\n\nDetails: docs/DEPLOYMENT.md. Confirm the deadline and judging end date before selecting the hosting plan."
+    }
+  ]
+}
