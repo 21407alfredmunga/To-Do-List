@@ -2,7 +2,7 @@
 
 A web app for private, account-based lists and tasks, based on the December 9, 2026 warm-up exercise brief.
 
-**Status: project foundation only.** The repository contains a runnable starter page, project structure, CI, and delivery milestones. Authentication, persistent lists, items, and deployment are still to be implemented. This is not yet a complete submission.
+**Status: authentication in progress (M1).** Email/password accounts and a protected workspace work against a Supabase project. Persistent lists, items, and deployment are still to be implemented. This is not yet a complete submission.
 
 ## Stack and hosting
 
@@ -23,7 +23,14 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The starter runs without Supabase credentials; leave the example values blank for now. M1 will add the service setup and database migration instructions. Never commit `.env.local` or secret keys.
+Before `npm run dev`, configure Supabase (the app does not start without it):
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard).
+2. In **Project Settings → API**, copy the project URL and the **publishable** key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use the secret/service-role key.
+3. In **Authentication → URL Configuration**, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` to the redirect URLs.
+4. In **Authentication → Sign In / Providers → Email**, choose whether new users must confirm their email. With confirmation on, signup shows a "check your email" message and the link returns to `/auth/confirm`. With it off, signup logs the user in immediately.
+
+Open [localhost:3000](http://localhost:3000). It redirects to `/login`, or to `/lists` when you are signed in. Never commit `.env.local` or secret keys.
 
 ```bash
 npm run check  # lint, TypeScript, and production build
@@ -70,7 +77,7 @@ Milestone definitions are tracked in `.github/milestones.json`. With GitHub CLI 
 - Repository: [21407alfredmunga/To-Do-List](https://github.com/21407alfredmunga/To-Do-List).
 - README: foundation setup complete; update after implementation and deployment.
 - Judge account: **pending M5**; create a dedicated account with open and done items and share its email/password through the submission channel, not source control.
-- No working signup, login, lists, items, database connection, or automated behavior tests yet.
+- Signup, login, logout, persistent cookie sessions and the protected `/lists` route are implemented (M1, in progress). Lists, items, the database migration and automated behavior tests are not implemented yet.
 - Hosting availability through judging must be checked before submission.
 
 ## Development notes
