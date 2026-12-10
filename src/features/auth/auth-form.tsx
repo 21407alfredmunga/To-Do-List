@@ -61,7 +61,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             required
           />
           {emailError && (
-            <p id="email-error" className="field-error">
+            <p id="email-error" className="field-error" role="alert">
               {emailError}
             </p>
           )}
@@ -88,7 +88,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </p>
           )}
           {passwordError && (
-            <p id="password-error" className="field-error">
+            <p id="password-error" className="field-error" role="alert">
               {passwordError}
             </p>
           )}

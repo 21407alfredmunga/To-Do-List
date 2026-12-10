@@ -2,14 +2,14 @@
 
 A web app for private, account-based lists and tasks, based on the December 9, 2026 warm-up exercise brief.
 
-**Status: list management is implemented.** Accounts, private lists, and row-level security work against a Supabase project. Item editing and deployment are still ahead. This is not yet a complete submission.
+**Status: local verification passed.** Accounts, private lists, and tasks pass the required flows against a local Supabase project. Deployment is still ahead. This is not yet a complete submission.
 
 ## Stack and hosting
 
 - Next.js App Router, React, TypeScript, and plain CSS.
 - Supabase Auth and PostgreSQL with row-level security (RLS).
 - Planned hosting: Vercel for the app and Supabase for authentication and data. No services have been provisioned or deployed.
-- GitHub Actions checks linting, types, and the production build.
+- GitHub Actions runs lint, types, unit tests, and the production build. Browser flows stay local because they need a database.
 
 ## Run locally
 
@@ -34,8 +34,9 @@ Before `npm run dev`, configure Supabase (the app does not start without it):
 Open [localhost:3000](http://localhost:3000). It redirects to `/login`, or to `/lists` when you are signed in. Never commit `.env.local` or secret keys.
 
 ```bash
-npm test       # validation tests
-npm run check  # lint, TypeScript, tests, and production build
+npm test          # validation, secret handling, and isolation when Supabase is configured
+npm run test:browser  # production build plus desktop and phone flows
+npm run check     # lint, TypeScript, unit tests, and production build
 npm start      # serve the production build after npm run check or npm run build
 ```
 
@@ -54,7 +55,7 @@ src/
   features/          Authentication, list, and item modules
   lib/supabase/      Browser client, server client, and session refresh
 supabase/migrations/ Lists, items, constraints, and RLS
-tests/               Validation tests; two-account browser checks come later
+tests/               Validation, isolation, secret checks, and browser flows
 ```
 
 ## Milestones
@@ -76,11 +77,10 @@ Milestone definitions are tracked in `.github/milestones.json`. With GitHub CLI 
 
 - Live URL: **pending M5**.
 - Repository: [21407alfredmunga/To-Do-List](https://github.com/21407alfredmunga/To-Do-List).
-- README: foundation setup complete; update after implementation and deployment.
+- README: local setup and the 2026-12-10 verification record are current. Update the live URL after deployment.
 - Judge account: **pending M5**; create a dedicated account with open and done items and share its email/password through the submission channel, not source control.
-- Signup, login, logout, and list create/rename/delete are implemented. Apply the database migration before creating lists.
-- Item add, edit, toggle, and delete are not implemented yet.
-- Two-account isolation and the live URL have not been verified in a deployed environment.
+- Signup, login, logout, list create/rename/delete, and task add/edit/toggle/delete are implemented. Apply the database migration before creating lists.
+- Required flows, including two-account isolation, passed locally on 2026-12-10. See `docs/ACCEPTANCE.md`. The live URL has not been verified.
 - Hosting availability through judging must be checked before submission.
 
 ## Development notes

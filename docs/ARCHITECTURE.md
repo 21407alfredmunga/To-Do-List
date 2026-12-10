@@ -1,6 +1,6 @@
 # Architecture plan
 
-Accounts, session cookies, and list management are implemented. Item editing and deployment remain ahead. This document defines the boundaries those features follow.
+Accounts, lists, and tasks are implemented. Deployment remains ahead. This document defines the boundaries those features follow.
 
 ## Application
 
