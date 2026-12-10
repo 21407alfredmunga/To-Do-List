@@ -1,61 +1,107 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
-import { login, signup } from "./actions";
-import { initialAuthState } from "./validation";
+import { useActionState } from "react";
+import { login, signup, type AuthFormState } from "./actions";
+import { MIN_PASSWORD_LENGTH } from "./validation";
 
-export function AuthForm({
-  mode,
-  nextPath = "/lists",
-  initialError = null,
-}: {
-  mode: "login" | "signup";
-  nextPath?: string;
-  initialError?: string | null;
-}) {
-  const action = mode === "login" ? login : signup;
-  const [state, formAction, pending] = useActionState(action, initialAuthState);
-  const error = state.error ?? (state.message ? null : initialError);
+const COPY = {
+  login: {
+    action: login,
+    submit: "Log in",
+    pending: "Logging in…",
+    passwordAutocomplete: "current-password",
+    switchText: "New here?",
+    switchLink: "Create an account",
+    switchHref: "/signup",
+  },
+  signup: {
+    action: signup,
+    submit: "Create account",
+    pending: "Creating account…",
+    passwordAutocomplete: "new-password",
+    switchText: "Already have an account?",
+    switchLink: "Log in",
+    switchHref: "/login",
+  },
+} as const;
+
+export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const copy = COPY[mode];
+  const [state, formAction, pending] = useActionState<AuthFormState, FormData>(copy.action, {});
+  const emailError = state.fieldErrors?.email;
+  const passwordError = state.fieldErrors?.password;
 
   return (
-    <form className="stack" action={formAction} aria-busy={pending}>
-      {mode === "login" ? <input type="hidden" name="next" value={nextPath} /> : null}
-      <label className="field" htmlFor="email">
-        <span>Email</span>
-        <input id="email" name="email" type="email" autoComplete="email" inputMode="email" />
-      </label>
-      <label className="field" htmlFor="password">
-        <span>Password</span>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-        />
-      </label>
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {state.message ? (
-        <p className="form-note" role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <button className="button button-primary" type="submit" disabled={pending}>
-        {pending ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
-      </button>
-      {mode === "login" ? (
-        <p className="form-switch">
-          New here? <Link href="/signup">Create an account</Link>
-        </p>
-      ) : (
-        <p className="form-switch">
-          Already have an account? <Link href="/login">Log in</Link>
+    <>
+      {state.error && (
+        <p className="form-alert" role="alert">
+          {state.error}
         </p>
       )}
-    </form>
+      {state.message && (
+        <p className="form-success" role="status">
+          {state.message}
+        </p>
+      )}
+
+      <form action={formAction} className="auth-form" noValidate>
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            defaultValue={state.email}
+            key={`email-${state.email ?? ""}`}
+            aria-invalid={emailError ? true : undefined}
+            aria-describedby={emailError ? "email-error" : undefined}
+            required
+          />
+          {emailError && (
+            <p id="email-error" className="field-error">
+              {emailError}
+            </p>
+          )}
+        </div>
+
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete={copy.passwordAutocomplete}
+            minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined}
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={
+              [passwordError && "password-error", mode === "signup" && "password-hint"].filter(Boolean).join(" ") ||
+              undefined
+            }
+            required
+          />
+          {mode === "signup" && (
+            <p id="password-hint" className="field-hint">
+              At least {MIN_PASSWORD_LENGTH} characters.
+            </p>
+          )}
+          {passwordError && (
+            <p id="password-error" className="field-error">
+              {passwordError}
+            </p>
+          )}
+        </div>
+
+        <button type="submit" className="button-primary" disabled={pending}>
+          {pending ? copy.pending : copy.submit}
+        </button>
+      </form>
+
+      <p className="auth-switch">
+        {copy.switchText} <Link href={copy.switchHref}>{copy.switchLink}</Link>
+      </p>
+    </>
   );
 }

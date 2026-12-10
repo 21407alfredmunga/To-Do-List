@@ -2,73 +2,82 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { mapAuthError, parseCredentials, safeNextPath, type AuthFormState } from "./validation";
+import { readAuthFields, validateAuthFields, type FieldErrors } from "./validation";
 
-function unavailable(): AuthFormState {
-  return {
-    error: "Accounts are not available until Supabase is configured.",
-    message: null,
-  };
-}
+export type AuthFormState = {
+  email?: string;
+  fieldErrors?: FieldErrors;
+  error?: string;
+  message?: string;
+};
 
-async function appOrigin(): Promise<string> {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  if (configured) return configured;
-  const headerStore = await headers();
-  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
-  const proto = headerStore.get("x-forwarded-proto") ?? "http";
-  return host ? `${proto}://${host}` : "http://localhost:3000";
-}
+const GENERIC_ERROR = "Something went wrong. Please try again in a moment.";
 
-export async function login(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  if (!isSupabaseConfigured()) return unavailable();
-
-  const parsed = parseCredentials(formData.get("email"), formData.get("password"), "login");
-  if (!parsed.ok) return { error: parsed.error, message: null };
+export async function login(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const fields = readAuthFields(formData);
+  const fieldErrors = validateAuthFields(fields, "login");
+  if (Object.keys(fieldErrors).length) return { email: fields.email, fieldErrors };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: parsed.email,
-    password: parsed.password,
-  });
-  if (error) return { error: mapAuthError(error.code, error.message, "login"), message: null };
+  const { error } = await supabase.auth.signInWithPassword(fields);
 
-  redirect(safeNextPath(formData.get("next")));
-}
-
-export async function signup(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  if (!isSupabaseConfigured()) return unavailable();
-
-  const parsed = parseCredentials(formData.get("email"), formData.get("password"), "signup");
-  if (!parsed.ok) return { error: parsed.error, message: null };
-
-  const supabase = await createClient();
-  const origin = await appOrigin();
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.email,
-    password: parsed.password,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
-  });
-  if (error) return { error: mapAuthError(error.code, error.message, "signup"), message: null };
-  if (data.user && (data.user.identities?.length ?? 0) === 0) {
-    return { error: "An account with this email already exists. Log in instead.", message: null };
-  }
-  if (!data.session) {
-    return {
-      error: null,
-      message: "Account created. Check your email to confirm it, then log in.",
-    };
+  if (error) {
+    if (error.code === "invalid_credentials") {
+      return { email: fields.email, error: "That email and password don’t match an account. Check them and try again." };
+    }
+    if (error.code === "email_not_confirmed") {
+      return { email: fields.email, error: "Confirm your email address first. Check your inbox for the link we sent." };
+    }
+    console.error("Login failed:", error.code ?? error.status);
+    return { email: fields.email, error: GENERIC_ERROR };
   }
 
   redirect("/lists");
 }
 
-export async function signOut() {
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
+export async function signup(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const fields = readAuthFields(formData);
+  const fieldErrors = validateAuthFields(fields, "signup");
+  if (Object.keys(fieldErrors).length) return { email: fields.email, fieldErrors };
+
+  const origin = (await headers()).get("origin");
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    ...fields,
+    options: origin ? { emailRedirectTo: `${origin}/auth/confirm` } : undefined,
+  });
+
+  const duplicate =
+    error?.code === "user_already_exists" ||
+    error?.code === "email_exists" ||
+    // With email confirmation on, Supabase hides duplicates by returning a user with no identities.
+    (!error && data.user && data.user.identities?.length === 0);
+
+  if (duplicate) {
+    return { email: fields.email, error: "An account with this email already exists. Log in instead." };
   }
+  if (error) {
+    if (error.code === "weak_password") {
+      return { email: fields.email, fieldErrors: { password: "Choose a stronger password." } };
+    }
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return { email: fields.email, error: "Too many attempts. Please wait a minute and try again." };
+    }
+    console.error("Signup failed:", error.code ?? error.status);
+    return { email: fields.email, error: GENERIC_ERROR };
+  }
+
+  if (data.session) redirect("/lists");
+
+  return {
+    email: fields.email,
+    message: `Almost there. We sent a confirmation link to ${fields.email}. Open it to finish creating your account.`,
+  };
+}
+
+export async function logout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
   redirect("/login");
 }

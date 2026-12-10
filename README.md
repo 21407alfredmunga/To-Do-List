@@ -2,13 +2,13 @@
 
 A web app for private, account-based lists and tasks, based on the December 9, 2026 warm-up exercise brief.
 
-**Status: list management is implemented.** Accounts, private lists, and row-level security are in the app. Item editing and deployment are still ahead. This is not yet a complete submission.
+**Status: list management is implemented.** Accounts, private lists, and row-level security work against a Supabase project. Item editing and deployment are still ahead. This is not yet a complete submission.
 
 ## Stack and hosting
 
 - Next.js App Router, React, TypeScript, and plain CSS.
 - Supabase Auth and PostgreSQL with row-level security (RLS).
-- Planned hosting: Vercel for the app and Supabase for authentication and data. No services have been provisioned or deployed in this repository.
+- Planned hosting: Vercel for the app and Supabase for authentication and data. No services have been provisioned or deployed.
 - GitHub Actions checks linting, types, and the production build.
 
 ## Run locally
@@ -23,9 +23,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Without Supabase credentials the app explains what to configure and does not show private data.
+Before `npm run dev`, configure Supabase (the app does not start without it):
 
-To use accounts and lists, create a Supabase project and put its URL and publishable key in `.env.local` before starting the app. Those values are read in development on startup and are included in a production build, so run `npm run build` again after changing them. In the Supabase SQL editor, run `supabase/migrations/20261210090000_create_lists_and_items.sql`. With the Supabase CLI linked to that project, `supabase db push` applies the same file. Add `http://localhost:3000/auth/callback` to the project's redirect URLs. If email confirmation is enabled, confirm the address before logging in. Never commit `.env.local` or secret keys.
+1. Create a project at [supabase.com](https://supabase.com/dashboard).
+2. In **Project Settings → API**, copy the project URL and the **publishable** key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use the secret/service-role key.
+3. In **Authentication → URL Configuration**, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` to the redirect URLs.
+4. In **Authentication → Sign In / Providers → Email**, choose whether new users must confirm their email. With confirmation on, signup shows a "check your email" message and the link returns to `/auth/confirm`. With it off, signup logs the user in immediately.
+5. In the SQL editor, run `supabase/migrations/20261210090000_create_lists_and_items.sql`. With the Supabase CLI linked to that project, `supabase db push` applies the same file.
+
+Open [localhost:3000](http://localhost:3000). It redirects to `/login`, or to `/lists` when you are signed in. Never commit `.env.local` or secret keys.
 
 ```bash
 npm test       # validation tests
@@ -43,7 +49,7 @@ src/
   app/               App Router pages, layout, and global styles
     (auth)/          Login and signup
     (workspace)/     Protected list routes
-    auth/callback/   Email confirmation and code exchange
+    auth/confirm/    Email confirmation and code exchange
   components/ui/     Shared UI
   features/          Authentication, list, and item modules
   lib/supabase/      Browser client, server client, and session refresh
@@ -70,9 +76,9 @@ Milestone definitions are tracked in `.github/milestones.json`. With GitHub CLI 
 
 - Live URL: **pending M5**.
 - Repository: [21407alfredmunga/To-Do-List](https://github.com/21407alfredmunga/To-Do-List).
-- README: local setup matches the current list-management app; update the live URL at deployment.
+- README: foundation setup complete; update after implementation and deployment.
 - Judge account: **pending M5**; create a dedicated account with open and done items and share its email/password through the submission channel, not source control.
-- Signup, login, logout, and list create/rename/delete are implemented. A configured Supabase project is required to exercise them.
+- Signup, login, logout, and list create/rename/delete are implemented. Apply the database migration before creating lists.
 - Item add, edit, toggle, and delete are not implemented yet.
 - Two-account isolation and the live URL have not been verified in a deployed environment.
 - Hosting availability through judging must be checked before submission.

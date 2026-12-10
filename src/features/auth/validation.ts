@@ -1,65 +1,28 @@
+export const MIN_PASSWORD_LENGTH = 8;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type AuthFormState = {
-  error: string | null;
-  message: string | null;
-};
+export type AuthFields = { email: string; password: string };
+export type FieldErrors = Partial<Record<keyof AuthFields, string>>;
 
-export const initialAuthState: AuthFormState = {
-  error: null,
-  message: null,
-};
-
-export type Credentials =
-  | { ok: true; email: string; password: string }
-  | { ok: false; error: string };
-
-export function parseCredentials(email: unknown, password: unknown, mode: "login" | "signup"): Credentials {
-  if (typeof email !== "string" || email.trim() === "") {
-    return { ok: false, error: "Enter your email." };
-  }
-  if (typeof password !== "string" || password.length === 0) {
-    return { ok: false, error: "Enter your password." };
-  }
-
-  const normalizedEmail = email.trim().toLowerCase();
-  if (!EMAIL_PATTERN.test(normalizedEmail)) {
-    return { ok: false, error: "Enter a valid email address." };
-  }
-  if (mode === "signup" && password.length < 6) {
-    return { ok: false, error: "Use a password of at least 6 characters." };
-  }
-
-  return { ok: true, email: normalizedEmail, password };
+export function readAuthFields(formData: FormData): AuthFields {
+  const email = formData.get("email");
+  const password = formData.get("password");
+  return {
+    email: typeof email === "string" ? email.trim().toLowerCase() : "",
+    password: typeof password === "string" ? password : "",
+  };
 }
 
-export function safeNextPath(value: unknown): string {
-  if (typeof value !== "string" || !value.startsWith("/lists")) return "/lists";
-  if (value.startsWith("//") || value.includes("\\") || value.includes("://")) return "/lists";
-  return value;
-}
+export function validateAuthFields({ email, password }: AuthFields, mode: "login" | "signup"): FieldErrors {
+  const errors: FieldErrors = {};
 
-export function mapAuthError(code: string | undefined, message: string, mode: "login" | "signup"): string {
-  const normalized = message.toLowerCase();
-  if (code === "invalid_credentials" || normalized.includes("invalid login credentials")) {
-    return "Email or password is incorrect.";
+  if (!email) errors.email = "Enter your email address.";
+  else if (!EMAIL_PATTERN.test(email)) errors.email = "Enter a valid email address, like name@example.com.";
+
+  if (!password) errors.password = "Enter your password.";
+  else if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
   }
-  if (code === "email_not_confirmed" || normalized.includes("email not confirmed")) {
-    return "Confirm your email before logging in.";
-  }
-  if (
-    code === "user_already_exists" ||
-    normalized.includes("already registered") ||
-    normalized.includes("already been registered")
-  ) {
-    return "An account with this email already exists. Log in instead.";
-  }
-  if (code === "weak_password" || normalized.includes("password should be at least")) {
-    return "Use a password of at least 6 characters.";
-  }
-  if (code === "over_request_rate_limit" || code === "too_many_requests") {
-    return "Too many attempts. Wait a moment and try again.";
-  }
-  if (mode === "login") return "Could not log in. Check your email and password.";
-  return "Could not create the account. Try again.";
+
+  return errors;
 }

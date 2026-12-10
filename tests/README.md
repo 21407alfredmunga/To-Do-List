@@ -1,6 +1,6 @@
 # Verification strategy
 
-`npm test` checks list-name, list-id, and auth validation. `npm run check` also lints, typechecks, and builds. Add the remaining tests with the features they verify:
+`npm test` checks list-name, list-id, and auth field validation. `npm run check` runs those tests with lint, types, and the production build. Add the remaining tests with the features they verify:
 
 - Integration: authenticated database operations, anonymous denial, ownership enforcement, parent-list checks, validation, and open counts (M1–M3).
 - Browser: signup/login/logout, refresh persistence, list/item CRUD, confirmation cancellation, mobile navigation, and keyboard form use (M4).

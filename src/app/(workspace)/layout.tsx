@@ -1,49 +1,25 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOut } from "@/features/auth/actions";
-import { getCurrentUser } from "@/features/auth/current-user";
-import { SetupRequired } from "@/components/ui/setup-required";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { logout } from "@/features/auth/actions";
+import { getUserId } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";
-
-export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  if (!isSupabaseConfigured()) {
-    return (
-      <main className="welcome">
-        <div className="wordmark">
-          <span className="brand-icon" aria-hidden="true">
-            ✓
-          </span>
-          To-Do List
-        </div>
-        <SetupRequired />
-      </main>
-    );
-  }
-
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+// Verified-session boundary for every workspace page. The proxy also redirects,
+// but pages must not rely on it alone, and database policies enforce ownership.
+export default async function WorkspaceLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  if (!(await getUserId())) redirect("/login");
 
   return (
-    <div className="shell">
-      <header className="topbar">
-        <Link href="/lists" className="wordmark wordmark-link">
-          <span className="brand-icon" aria-hidden="true">
-            ✓
-          </span>
+    <div className="workspace">
+      <header className="workspace-header">
+        <Link href="/lists" className="wordmark">
+          <span className="brand-icon" aria-hidden="true">✓</span>
           To-Do List
         </Link>
-        <div className="account">
-          <p className="account-email">{user.email}</p>
-          <form action={signOut}>
-            <button className="button button-ghost" type="submit">
-              Log out
-            </button>
-          </form>
-        </div>
+        <form action={logout}>
+          <button type="submit" className="button-secondary">Log out</button>
+        </form>
       </header>
-      <main>{children}</main>
+      <main className="workspace-main">{children}</main>
     </div>
   );
 }

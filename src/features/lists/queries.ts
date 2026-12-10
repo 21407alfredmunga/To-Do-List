@@ -1,5 +1,5 @@
-import { requireUser } from "@/features/auth/current-user";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { createClient, getUserId } from "@/lib/supabase/server";
 
 export type ListSummary = {
   id: string;
@@ -22,8 +22,12 @@ function loadError(error: { code?: string; message: string }): string {
   return "Could not load your lists. Try again.";
 }
 
+async function requireUserId() {
+  if (!(await getUserId())) redirect("/login");
+}
+
 export async function getLists(): Promise<{ lists: ListSummary[]; error: null } | { lists: null; error: string }> {
-  await requireUser();
+  await requireUserId();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lists")
@@ -45,7 +49,7 @@ export async function getLists(): Promise<{ lists: ListSummary[]; error: null } 
 export async function getList(
   listId: string,
 ): Promise<{ list: ListSummary | null; error: null } | { list: null; error: string }> {
-  await requireUser();
+  await requireUserId();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lists")

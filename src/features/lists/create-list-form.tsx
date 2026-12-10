@@ -8,22 +8,22 @@ export function CreateListForm() {
   const [state, formAction, pending] = useActionState(createList, initialListFormState);
 
   return (
-    <form className="panel stack" action={formAction} aria-busy={pending}>
-      <label className="field" htmlFor="list-name">
-        <span>New list</span>
+    <form className="list-form" action={formAction} aria-busy={pending}>
+      <div className="field">
+        <label htmlFor="list-name">New list</label>
         <input key={state.revision} id="list-name" name="name" type="text" autoComplete="off" placeholder="Groceries" />
-      </label>
+      </div>
       {state.error ? (
-        <p className="form-error" role="alert">
+        <p className="form-alert" role="alert">
           {state.error}
         </p>
       ) : null}
       {state.message ? (
-        <p className="form-note" role="status">
+        <p className="form-success" role="status">
           {state.message}
         </p>
       ) : null}
-      <button className="button button-primary" type="submit" disabled={pending}>
+      <button className="button-primary" type="submit" disabled={pending}>
         {pending ? "Creating…" : "Create list"}
       </button>
     </form>

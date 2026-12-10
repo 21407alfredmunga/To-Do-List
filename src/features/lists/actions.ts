@@ -2,9 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/features/auth/current-user";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUserId } from "@/lib/supabase/server";
 import { parseListId, parseListName, type ListFormState } from "./validation";
 
 function failure(state: ListFormState, error: string): ListFormState {
@@ -22,14 +20,19 @@ function mutationError(error: { code?: string; message: string }): string {
   return "Could not save the list. Try again.";
 }
 
+async function signedInUserId(): Promise<string> {
+  const userId = await getUserId();
+  if (!userId) redirect("/login");
+  return userId;
+}
+
 export async function createList(state: ListFormState, formData: FormData): Promise<ListFormState> {
-  if (!isSupabaseConfigured()) return failure(state, "Lists are not available until Supabase is configured.");
   const parsed = parseListName(formData.get("name"));
   if (!parsed.ok) return failure(state, parsed.error);
 
-  const user = await requireUser();
+  const userId = await signedInUserId();
   const supabase = await createClient();
-  const { error } = await supabase.from("lists").insert({ name: parsed.name, user_id: user.id });
+  const { error } = await supabase.from("lists").insert({ name: parsed.name, user_id: userId });
   if (error) return failure(state, mutationError(error));
 
   revalidatePath("/lists");
@@ -37,19 +40,14 @@ export async function createList(state: ListFormState, formData: FormData): Prom
 }
 
 export async function renameList(state: ListFormState, formData: FormData): Promise<ListFormState> {
-  if (!isSupabaseConfigured()) return failure(state, "Lists are not available until Supabase is configured.");
   const name = parseListName(formData.get("name"));
   if (!name.ok) return failure(state, name.error);
   const listId = parseListId(formData.get("listId"));
   if (!listId.ok) return failure(state, listId.error);
 
-  await requireUser();
+  await signedInUserId();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("lists")
-    .update({ name: name.name })
-    .eq("id", listId.id)
-    .select("id");
+  const { data, error } = await supabase.from("lists").update({ name: name.name }).eq("id", listId.id).select("id");
 
   if (error) return failure(state, mutationError(error));
   if (!data || data.length === 0) return failure(state, "That list is not available.");
@@ -60,11 +58,10 @@ export async function renameList(state: ListFormState, formData: FormData): Prom
 }
 
 export async function deleteList(state: ListFormState, formData: FormData): Promise<ListFormState> {
-  if (!isSupabaseConfigured()) return failure(state, "Lists are not available until Supabase is configured.");
   const listId = parseListId(formData.get("listId"));
   if (!listId.ok) return failure(state, listId.error);
 
-  await requireUser();
+  await signedInUserId();
   const supabase = await createClient();
   const { data, error } = await supabase.from("lists").delete().eq("id", listId.id).select("id");
   if (error) return failure(state, mutationError(error));

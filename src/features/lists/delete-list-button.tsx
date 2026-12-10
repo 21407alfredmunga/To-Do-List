@@ -17,8 +17,8 @@ export function DeleteListButton({ listId, listName }: { listId: string; listNam
   }, [open]);
 
   return (
-    <div className="section-gap">
-      <button className="button button-danger" type="button" onClick={() => setOpen(true)}>
+    <div className="list-gap">
+      <button className="button-danger" type="button" onClick={() => setOpen(true)}>
         Delete list
       </button>
       <dialog
@@ -31,22 +31,22 @@ export function DeleteListButton({ listId, listName }: { listId: string; listNam
           if (event.target === dialogRef.current) setOpen(false);
         }}
       >
-        <form className="stack" action={formAction}>
+        <form className="list-form" action={formAction}>
           <input type="hidden" name="listId" value={listId} />
           <h2 id="delete-list-title">Delete this list?</h2>
           <p id="delete-list-description">
             This permanently removes <strong>{listName}</strong> and every task on it. You cannot undo this.
           </p>
           {state.error ? (
-            <p className="form-error" role="alert">
+            <p className="form-alert" role="alert">
               {state.error}
             </p>
           ) : null}
           <div className="actions">
-            <button className="button button-ghost" type="button" onClick={() => setOpen(false)} disabled={pending}>
+            <button className="button-secondary" type="button" onClick={() => setOpen(false)} disabled={pending}>
               Cancel
             </button>
-            <button className="button button-danger" type="submit" disabled={pending}>
+            <button className="button-danger" type="submit" disabled={pending}>
               {pending ? "Deleting…" : "Delete list"}
             </button>
           </div>

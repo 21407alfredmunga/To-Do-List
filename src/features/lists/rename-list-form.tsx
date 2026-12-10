@@ -8,23 +8,23 @@ export function RenameListForm({ listId, name }: { listId: string; name: string 
   const [state, formAction, pending] = useActionState(renameList, initialListFormState);
 
   return (
-    <form className="panel stack" action={formAction} key={name} aria-busy={pending}>
+    <form className="panel list-form" action={formAction} key={name} aria-busy={pending}>
       <input type="hidden" name="listId" value={listId} />
-      <label className="field" htmlFor="rename-list">
-        <span>List name</span>
+      <div className="field">
+        <label htmlFor="rename-list">List name</label>
         <input id="rename-list" name="name" type="text" autoComplete="off" defaultValue={name} />
-      </label>
+      </div>
       {state.error ? (
-        <p className="form-error" role="alert">
+        <p className="form-alert" role="alert">
           {state.error}
         </p>
       ) : null}
       {state.message ? (
-        <p className="form-note" role="status">
+        <p className="form-success" role="status">
           {state.message}
         </p>
       ) : null}
-      <button className="button button-primary" type="submit" disabled={pending}>
+      <button className="button-primary" type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save name"}
       </button>
     </form>

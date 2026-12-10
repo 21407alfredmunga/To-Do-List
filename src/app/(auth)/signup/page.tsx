@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/features/auth/auth-form";
-import { SetupRequired } from "@/components/ui/setup-required";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export const metadata: Metadata = { title: "Create account" };
+export const metadata: Metadata = { title: "Sign up · To-Do List" };
 
 export default function SignupPage() {
-  if (!isSupabaseConfigured()) return <SetupRequired />;
-
   return (
-    <section className="welcome-card" aria-labelledby="signup-title">
-      <p className="eyebrow">Start fresh</p>
-      <h1 id="signup-title">Create an account</h1>
-      <p className="intro">Your lists stay private to this account.</p>
+    <>
+      <h1>Create your account</h1>
+      <p className="auth-intro">Keep your lists in one place, on any device.</p>
       <AuthForm mode="signup" />
-    </section>
+    </>
   );
 }
