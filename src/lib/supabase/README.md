@@ -1,3 +1,3 @@
 # Supabase integration
 
-M1 adds separate browser/server clients and generated database types. Use `@supabase/ssr` with the project URL and publishable key from `.env.local`. Add session refresh and verified authentication boundaries following current Supabase guidance. Do not introduce a service-role client for user data operations.
+Browser and server clients use `@supabase/ssr` with the project URL and publishable key from `.env.local`. `src/proxy.ts` refreshes the session and redirects signed-out visitors away from `/lists`. Do not add a service-role client for user data operations. Regenerate `database.types.ts` from the applied schema when the database changes.

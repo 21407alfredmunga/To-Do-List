@@ -1,3 +1,3 @@
 # Authentication routes
 
-M1 adds `/login` and `/signup`, accessible forms, validation errors, and redirects for authenticated visitors. Keep auth actions and validation in `src/features/auth`.
+`/login` and `/signup` collect credentials and show validation errors. Signed-in visitors are redirected to `/lists`. Auth actions and validation stay in `src/features/auth`.

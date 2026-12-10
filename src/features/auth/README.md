@@ -1,3 +1,3 @@
 # Authentication feature
 
-M1 owns signup/login/logout actions, input validation, clear errors, and session checks. Use Supabase Auth; never store or log passwords. Verify duplicate-account behavior against the configured confirmation flow.
+Signup, login, logout, input validation, and session checks live here. Supabase Auth stores passwords. Duplicate-account behavior follows the project's email-confirmation setting.

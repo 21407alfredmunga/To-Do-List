@@ -1,6 +1,6 @@
 # Verification strategy
 
-The foundation has lint, type, and build checks (`npm run check`), but no automated feature tests yet. Add tests with the features they verify:
+`npm test` checks list-name, list-id, and auth validation. `npm run check` also lints, typechecks, and builds. Add the remaining tests with the features they verify:
 
 - Integration: authenticated database operations, anonymous denial, ownership enforcement, parent-list checks, validation, and open counts (M1–M3).
 - Browser: signup/login/logout, refresh persistence, list/item CRUD, confirmation cancellation, mobile navigation, and keyboard form use (M4).

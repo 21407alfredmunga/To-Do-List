@@ -1,3 +1,3 @@
 # Protected workspace routes
 
-M1 adds a verified-session boundary; M2 adds `/lists` and `/lists/[listId]`. Signed-out visitors must be redirected to `/login`. This folder name does not protect data by itself; each mutation and database policy must also enforce ownership.
+`/lists` and `/lists/[listId]` require a verified session. Signed-out visitors are redirected to `/login`. The folder name does not protect data by itself; each mutation and database policy also enforces ownership.

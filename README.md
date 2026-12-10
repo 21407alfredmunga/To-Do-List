@@ -2,13 +2,13 @@
 
 A web app for private, account-based lists and tasks, based on the December 9, 2026 warm-up exercise brief.
 
-**Status: project foundation only.** The repository contains a runnable starter page, project structure, CI, and delivery milestones. Authentication, persistent lists, items, and deployment are still to be implemented. This is not yet a complete submission.
+**Status: list management is implemented.** Accounts, private lists, and row-level security are in the app. Item editing and deployment are still ahead. This is not yet a complete submission.
 
 ## Stack and hosting
 
 - Next.js App Router, React, TypeScript, and plain CSS.
-- Planned: Supabase Auth and PostgreSQL with row-level security (RLS).
-- Planned hosting: Vercel for the app and Supabase for authentication and data. No services have been provisioned or deployed.
+- Supabase Auth and PostgreSQL with row-level security (RLS).
+- Planned hosting: Vercel for the app and Supabase for authentication and data. No services have been provisioned or deployed in this repository.
 - GitHub Actions checks linting, types, and the production build.
 
 ## Run locally
@@ -23,10 +23,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The starter runs without Supabase credentials; leave the example values blank for now. M1 will add the service setup and database migration instructions. Never commit `.env.local` or secret keys.
+Open [localhost:3000](http://localhost:3000). Without Supabase credentials the app explains what to configure and does not show private data.
+
+To use accounts and lists, create a Supabase project and put its URL and publishable key in `.env.local` before starting the app. Those values are read in development on startup and are included in a production build, so run `npm run build` again after changing them. In the Supabase SQL editor, run `supabase/migrations/20261210090000_create_lists_and_items.sql`. With the Supabase CLI linked to that project, `supabase db push` applies the same file. Add `http://localhost:3000/auth/callback` to the project's redirect URLs. If email confirmation is enabled, confirm the address before logging in. Never commit `.env.local` or secret keys.
 
 ```bash
-npm run check  # lint, TypeScript, and production build
+npm test       # validation tests
+npm run check  # lint, TypeScript, tests, and production build
 npm start      # serve the production build after npm run check or npm run build
 ```
 
@@ -38,16 +41,15 @@ docs/                Architecture, roadmap, acceptance checks, deployment checkl
 scripts/             GitHub milestone setup
 src/
   app/               App Router pages, layout, and global styles
-    (auth)/          Reserved for login and signup routes
-    (workspace)/     Reserved for protected list routes
-  components/ui/     Shared accessible UI components
-  features/          Authentication, list, and item feature modules
-  lib/supabase/      Reserved for browser and server Supabase clients
-supabase/migrations/ Versioned schema and RLS migrations (to be implemented)
-tests/               Test strategy; integration and browser suites come with features
+    (auth)/          Login and signup
+    (workspace)/     Protected list routes
+    auth/callback/   Email confirmation and code exchange
+  components/ui/     Shared UI
+  features/          Authentication, list, and item modules
+  lib/supabase/      Browser client, server client, and session refresh
+supabase/migrations/ Lists, items, constraints, and RLS
+tests/               Validation tests; two-account browser checks come later
 ```
-
-Folders with a README document their intended responsibility; they do not contain working features yet.
 
 ## Milestones
 
@@ -68,9 +70,11 @@ Milestone definitions are tracked in `.github/milestones.json`. With GitHub CLI 
 
 - Live URL: **pending M5**.
 - Repository: [21407alfredmunga/To-Do-List](https://github.com/21407alfredmunga/To-Do-List).
-- README: foundation setup complete; update after implementation and deployment.
+- README: local setup matches the current list-management app; update the live URL at deployment.
 - Judge account: **pending M5**; create a dedicated account with open and done items and share its email/password through the submission channel, not source control.
-- No working signup, login, lists, items, database connection, or automated behavior tests yet.
+- Signup, login, logout, and list create/rename/delete are implemented. A configured Supabase project is required to exercise them.
+- Item add, edit, toggle, and delete are not implemented yet.
+- Two-account isolation and the live URL have not been verified in a deployed environment.
 - Hosting availability through judging must be checked before submission.
 
 ## Development notes
