@@ -29,7 +29,7 @@ Before `npm run dev`, configure Supabase (the app does not start without it):
 2. In **Project Settings → API**, copy the project URL and the **publishable** key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use the secret/service-role key.
 3. In **Authentication → URL Configuration**, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` to the redirect URLs.
 4. In **Authentication → Sign In / Providers → Email**, choose whether new users must confirm their email. With confirmation on, signup shows a "check your email" message and the link returns to `/auth/confirm`. With it off, signup logs the user in immediately.
-5. In the SQL editor, run `supabase/migrations/20261210090000_create_lists_and_items.sql`. With the Supabase CLI linked to that project, `supabase db push` applies the same file.
+5. In the SQL editor, run `supabase/migrations/20261210090000_create_lists_and_items.sql`. With the Supabase CLI linked to that project, `npx supabase db push --remote` applies the same file (see [`supabase/migrations/README.md`](supabase/migrations/README.md)).
 
 Open [localhost:3000](http://localhost:3000). It redirects to `/login`, or to `/lists` when you are signed in. Never commit `.env.local` or secret keys.
 
